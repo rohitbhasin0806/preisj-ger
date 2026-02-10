@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PreisJäger Admin - Loyalty Management</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f5f7fa;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+        }
+
+        .section {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .section-header h2 {
+            font-size: 1.5rem;
+            color: #333;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-1px);
+        }
+
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #333;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .badge-active {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .badge-inactive {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .badge-special {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 30px;
+            border-radius: 12px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            margin-bottom: 20px;
+        }
+
+        .modal-header h3 {
+            font-size: 1.5rem;
+            color: #333;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 25px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .stat-card h4 {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+
+        .stat-card .value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .multiplier-badge {
+            display: inline-block;
+            background: #fbbf24;
+            color: #92400e;
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎛️ PreisJäger Admin Panel</h1>
+            <p>Manage Loyalty Programs, Shop-Aktionen & Coupons</p>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats">
+            <div class="stat-card">
+                <h4>Loyalty Programme</h4>
+                <div class="value">{{ programs|length }}</div>
+            </div>
+            <div class="stat-card">
+                <h4>Aktive Shop-Loyalty</h4>
+                <div class="value">{{ shop_loyalty|selectattr('active')|list|length }}</div>
+            </div>
+            <div class="stat-card">
+                <h4>Aktive Coupons</h4>
+                <div class="value">{{ coupons|selectattr('active')|list|length }}</div>
+            </div>
+        </div>
+
+        <!-- Loyalty Programs -->
+        <div class="section">
+            <div class="section-header">
+                <h2>💳 Loyalty Programme</h2>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Punktwert</th>
+                        <th>Beschreibung</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for program in programs %}
+                    <tr>
+                        <td><strong>{{ program.name }}</strong></td>
+                        <td>{{ "%.4f"|format(program.point_value) }} EUR</td>
+                        <td>{{ program.description }}</td>
+                        <td>
+                            {% if program.active %}
+                            <span class="badge badge-active">Aktiv</span>
+                            {% else %}
+                            <span class="badge badge-inactive">Inaktiv</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Shop Loyalty -->
+        <div class="section">
+            <div class="section-header">
+                <h2>🏪 Shop Loyalty Zuordnungen</h2>
+                <button class="btn btn-primary" onclick="showAddLoyaltyModal()">+ Neue Aktion</button>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Shop</th>
+                        <th>Programm</th>
+                        <th>Punkte pro €</th>
+                        <th>Gültig von - bis</th>
+                        <th>Bedingungen</th>
+                        <th>Status</th>
+                        <th>Aktionen</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for sl in shop_loyalty %}
+                    <tr>
+                        <td><strong>{{ sl.shop_name }}</strong></td>
+                        <td>{{ sl.program_name }}</td>
+                        <td>
+                            {% if sl.points_per_euro >= 10 %}
+                            <span class="multiplier-badge">{{ sl.points_per_euro }} Pkt/€ 🔥</span>
+                            {% else %}
+                            {{ sl.points_per_euro }} Pkt/€
+                            {% endif %}
+                        </td>
+                        <td>{{ sl.valid_from }} - {{ sl.valid_until }}</td>
+                        <td>{{ sl.conditions[:50] }}...</td>
+                        <td>
+                            {% if sl.active %}
+                            <span class="badge badge-active">Aktiv</span>
+                            {% else %}
+                            <span class="badge badge-inactive">Inaktiv</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <button class="btn btn-danger" onclick="deleteLoyalty({{ sl.id }})">Löschen</button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Coupons -->
+        <div class="section">
+            <div class="section-header">
+                <h2>🎟️ Coupons & Gutscheine</h2>
+                <button class="btn btn-primary" onclick="alert('Coupon-Feature kommt in Phase 2!')">+ Neuer Coupon</button>
+            </div>
+            {% if coupons|length > 0 %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Shop</th>
+                        <th>Code</th>
+                        <th>Rabatt</th>
+                        <th>Min. Einkauf</th>
+                        <th>Gültig bis</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for coupon in coupons %}
+                    <tr>
+                        <td>{{ coupon.shop_name }}</td>
+                        <td><code>{{ coupon.code }}</code></td>
+                        <td>{{ coupon.discount_value }}{{ coupon.discount_type }}</td>
+                        <td>{{ coupon.min_purchase }} EUR</td>
+                        <td>{{ coupon.valid_until }}</td>
+                        <td>
+                            {% if coupon.active %}
+                            <span class="badge badge-active">Aktiv</span>
+                            {% else %}
+                            <span class="badge badge-inactive">Inaktiv</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            {% else %}
+            <p style="color: #666; text-align: center; padding: 20px;">Noch keine Coupons eingetragen</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Modal: Neue Loyalty Aktion -->
+    <div id="addLoyaltyModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Neue Loyalty Aktion hinzufügen</h3>
+            </div>
+            <form id="loyaltyForm">
+                <div class="form-group">
+                    <label>Shop</label>
+                    <select name="shop_name" required>
+                        <option value="Amazon">Amazon</option>
+                        <option value="Otto">Otto</option>
+                        <option value="eBay">eBay</option>
+                        <option value="Kaufland">Kaufland</option>
+                        <option value="MediaMarkt">MediaMarkt</option>
+                        <option value="Saturn">Saturn</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Loyalty Programm</label>
+                    <select name="loyalty_program_id" required>
+                        {% for program in programs %}
+                        <option value="{{ program.id }}">{{ program.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Punkte pro Euro</label>
+                    <input type="number" name="points_per_euro" step="0.1" value="1.0" required>
+                    <small style="color: #666;">
+                        <strong>Beispiele:</strong><br>
+                        • Standard Amazon: 0.5 (= 1 Punkt pro 2€)<br>
+                        • Standard Otto: 1.0 (= 1 Punkt pro 1€)<br>
+                        • 10-fach Aktion: 10.0<br>
+                        • 20-fach Aktion: 20.0
+                    </small>
+                </div>
+                <div class="form-group">
+                    <label>Gültig von</label>
+                    <input type="date" name="valid_from" required>
+                </div>
+                <div class="form-group">
+                    <label>Gültig bis</label>
+                    <input type="date" name="valid_until" required>
+                </div>
+                <div class="form-group">
+                    <label>Bedingungen / Hinweise</label>
+                    <textarea name="conditions" placeholder="z.B. 20-fach Payback auf alle Kategorien bis 28.02.2026"></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn" onclick="closeModal()">Abbrechen</button>
+                    <button type="submit" class="btn btn-success">Speichern</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function showAddLoyaltyModal() {
+            document.getElementById('addLoyaltyModal').style.display = 'block';
+        }
+
+        function closeModal() {
+            document.getElementById('addLoyaltyModal').style.display = 'none';
+        }
+
+        document.getElementById('loyaltyForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData);
+            
+            try {
+                const response = await fetch('/api/admin/shop-loyalty', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(data)
+                });
+                
+                if (response.ok) {
+                    alert('Loyalty Aktion erfolgreich hinzugefügt!');
+                    location.reload();
+                } else {
+                    alert('Fehler beim Speichern!');
+                }
+            } catch (error) {
+                alert('Fehler: ' + error.message);
+            }
+        });
+
+        async function deleteLoyalty(id) {
+            if (!confirm('Wirklich löschen?')) return;
+            
+            try {
+                const response = await fetch(`/api/admin/shop-loyalty/${id}`, {
+                    method: 'DELETE'
+                });
+                
+                if (response.ok) {
+                    alert('Erfolgreich gelöscht!');
+                    location.reload();
+                } else {
+                    alert('Fehler beim Löschen!');
+                }
+            } catch (error) {
+                alert('Fehler: ' + error.message);
+            }
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('addLoyaltyModal');
+            if (event.target == modal) {
+                closeModal();
+            }
+        }
+    </script>
+</body>
+</html>
