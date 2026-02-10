@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PreisJäger - Amazon Preisvergleich</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .live-badge {
+            display: inline-block;
+            background: #10b981;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            margin-top: 10px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .search-box {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+        }
+
+        .search-wrapper {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        #searchInput {
+            flex: 1;
+            padding: 15px 20px;
+            font-size: 1.1rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            outline: none;
+        }
+
+        #searchInput:focus {
+            border-color: #667eea;
+        }
+
+        #searchBtn {
+            padding: 15px 40px;
+            font-size: 1.1rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        #searchBtn:hover:not(:disabled) {
+            transform: translateY(-2px);
+        }
+
+        #searchBtn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .quick-search {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .quick-btn {
+            padding: 8px 16px;
+            background: #f5f5f5;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+
+        .quick-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .info-banner {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .loading {
+            text-align: center;
+            color: white;
+            padding: 40px;
+            display: none;
+        }
+
+        .spinner {
+            border: 4px solid rgba(255,255,255,0.3);
+            border-top: 4px solid white;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .results-header {
+            color: white;
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+            display: none;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .sort-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .sort-btn {
+            padding: 8px 16px;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .sort-btn:hover, .sort-btn.active {
+            background: white;
+            color: #667eea;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .product-image {
+            width: 100%;
+            height: 200px;
+            object-fit: contain;
+            background: #f8f8f8;
+            padding: 20px;
+        }
+
+        .product-content {
+            padding: 20px;
+        }
+
+        .product-shop {
+            background: #FF9900;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 5px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: inline-block;
+            margin-bottom: 10px;
+        }
+
+        .product-title {
+            font-size: 1rem;
+            margin-bottom: 10px;
+            color: #333;
+            min-height: 2.8em;
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+        }
+
+        .product-price {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .product-rating {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+        }
+
+        .stars {
+            color: #FFA41C;
+        }
+
+        .view-btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .view-btn:hover {
+            opacity: 0.9;
+        }
+
+        .error-message {
+            background: rgba(239, 68, 68, 0.9);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            .search-wrapper {
+                flex-direction: column;
+            }
+            .results-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏷️ PreisJäger</h1>
+            <p>Echte Amazon-Preise in Echtzeit</p>
+            <span class="live-badge">🔴 LIVE auf Render</span>
+        </div>
+
+        <div class="info-banner">
+            ✨ <strong>Kostenlos gehostet auf Render.com!</strong> Live-Preise direkt von Amazon.de
+        </div>
+
+        <div class="error-message" id="errorMessage"></div>
+
+        <div class="search-box">
+            <div class="search-wrapper">
+                <input type="text" id="searchInput" placeholder="z.B. iPhone 15 Pro Max, iPad, AirPods...">
+                <button id="searchBtn">🔍 Suchen</button>
+            </div>
+            <div class="quick-search">
+                <span style="color: #666; font-size: 0.9rem; margin-right: 10px;">Beliebt:</span>
+                <button class="quick-btn" onclick="quickSearch('iPhone 15 Pro')">iPhone 15 Pro</button>
+                <button class="quick-btn" onclick="quickSearch('iPad Pro')">iPad Pro</button>
+                <button class="quick-btn" onclick="quickSearch('AirPods Pro')">AirPods Pro</button>
+                <button class="quick-btn" onclick="quickSearch('Samsung Galaxy')">Samsung Galaxy</button>
+            </div>
+        </div>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Durchsuche Amazon nach aktuellen Angeboten...</p>
+        </div>
+
+        <div class="results-header" id="resultsHeader">
+            <span id="resultsCount"></span>
+            <div class="sort-buttons">
+                <button class="sort-btn active" id="sortPrice" onclick="sortBy('price')">💰 Günstigste</button>
+                <button class="sort-btn" id="sortRating" onclick="sortBy('rating')">⭐ Beste Bewertung</button>
+            </div>
+        </div>
+        <div class="results-grid" id="resultsGrid"></div>
+    </div>
+
+    <script>
+        let currentProducts = [];
+        let currentSort = 'price';
+
+        function formatPrice(price) {
+            return new Intl.NumberFormat('de-DE', {
+                style: 'currency',
+                currency: 'EUR'
+            }).format(price);
+        }
+
+        function renderStars(rating) {
+            if (!rating) return '';
+            const full = Math.floor(rating);
+            return '★'.repeat(full) + '☆'.repeat(5 - full);
+        }
+
+        async function searchProducts(query) {
+            const loading = document.getElementById('loading');
+            const resultsHeader = document.getElementById('resultsHeader');
+            const resultsGrid = document.getElementById('resultsGrid');
+            const errorMessage = document.getElementById('errorMessage');
+            const searchBtn = document.getElementById('searchBtn');
+
+            loading.style.display = 'block';
+            resultsHeader.style.display = 'none';
+            resultsGrid.innerHTML = '';
+            errorMessage.style.display = 'none';
+            searchBtn.disabled = true;
+            searchBtn.textContent = '⏳ Suche...';
+
+            try {
+                const response = await fetch(`/api/search?q=${encodeURIComponent(query)}`);
+                
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.error || 'Fehler beim Laden');
+                }
+
+                const data = await response.json();
+                currentProducts = data.products || [];
+                
+                if (currentProducts.length === 0) {
+                    throw new Error('Keine Produkte gefunden. Versuche einen anderen Suchbegriff.');
+                }
+
+                displayProducts();
+
+            } catch (error) {
+                console.error('Fehler:', error);
+                errorMessage.textContent = `❌ ${error.message}`;
+                errorMessage.style.display = 'block';
+            } finally {
+                loading.style.display = 'none';
+                searchBtn.disabled = false;
+                searchBtn.textContent = '🔍 Suchen';
+            }
+        }
+
+        function sortBy(type) {
+            currentSort = type;
+            document.getElementById('sortPrice').classList.toggle('active', type === 'price');
+            document.getElementById('sortRating').classList.toggle('active', type === 'rating');
+            displayProducts();
+        }
+
+        function displayProducts() {
+            const resultsHeader = document.getElementById('resultsHeader');
+            const resultsGrid = document.getElementById('resultsGrid');
+            const resultsCount = document.getElementById('resultsCount');
+
+            if (currentProducts.length === 0) {
+                resultsHeader.style.display = 'none';
+                return;
+            }
+
+            const sorted = [...currentProducts].sort((a, b) => {
+                if (currentSort === 'price') {
+                    return a.price - b.price;
+                } else {
+                    return (b.rating || 0) - (a.rating || 0);
+                }
+            });
+
+            resultsHeader.style.display = 'flex';
+            resultsCount.textContent = `✅ ${sorted.length} Produkte gefunden`;
+            resultsGrid.innerHTML = '';
+
+            sorted.forEach(p => {
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                card.innerHTML = `
+                    <img src="${p.image}" alt="${p.title}" class="product-image" onerror="this.src='https://via.placeholder.com/200x200?text=Kein+Bild'">
+                    <div class="product-content">
+                        <span class="product-shop">${p.shop}</span>
+                        <h3 class="product-title">${p.title}</h3>
+                        <div class="product-price">${formatPrice(p.price)}</div>
+                        ${p.rating ? `
+                            <div class="product-rating">
+                                <span class="stars">${renderStars(p.rating)}</span>
+                                <span>${p.rating}</span>
+                                ${p.reviews_count ? `<span>(${p.reviews_count.toLocaleString('de-DE')})</span>` : ''}
+                            </div>
+                        ` : ''}
+                        <button class="view-btn" onclick="window.open('${p.url}', '_blank')">
+                            Auf Amazon ansehen
+                        </button>
+                    </div>
+                `;
+                resultsGrid.appendChild(card);
+            });
+        }
+
+        function quickSearch(term) {
+            document.getElementById('searchInput').value = term;
+            searchProducts(term);
+        }
+
+        document.getElementById('searchBtn').addEventListener('click', () => {
+            const term = document.getElementById('searchInput').value.trim();
+            if (term) searchProducts(term);
+        });
+
+        document.getElementById('searchInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                const term = e.target.value.trim();
+                if (term) searchProducts(term);
+            }
+        });
+    </script>
+</body>
+</html>
