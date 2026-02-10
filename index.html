@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PreisJäger - Amazon Preisvergleich</title>
+    <title>PreisJäger - Der smarte Preisvergleich mit Cashback</title>
     <style>
         * {
             margin: 0;
@@ -36,24 +36,25 @@
         }
 
         .header p {
-            font-size: 1.2rem;
+            font-size: 1.3rem;
             opacity: 0.9;
+            margin-bottom: 15px;
+        }
+
+        .header .tagline {
+            font-size: 1rem;
+            opacity: 0.8;
         }
 
         .live-badge {
             display: inline-block;
             background: #10b981;
             color: white;
-            padding: 5px 15px;
+            padding: 8px 20px;
             border-radius: 20px;
             font-size: 0.9rem;
-            margin-top: 10px;
-            animation: pulse 2s infinite;
-        }
-
-        @keyframes pulse {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.7; }
+            margin-top: 15px;
+            font-weight: 600;
         }
 
         .search-box {
@@ -116,7 +117,6 @@
             border-radius: 20px;
             cursor: pointer;
             font-size: 0.9rem;
-            transition: all 0.2s;
         }
 
         .quick-btn:hover {
@@ -160,34 +160,11 @@
             margin-bottom: 20px;
             font-size: 1.3rem;
             display: none;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-        }
-
-        .sort-buttons {
-            display: flex;
-            gap: 10px;
-        }
-
-        .sort-btn {
-            padding: 8px 16px;
-            background: rgba(255,255,255,0.2);
-            color: white;
-            border: 2px solid rgba(255,255,255,0.3);
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 0.9rem;
-        }
-
-        .sort-btn:hover, .sort-btn.active {
-            background: white;
-            color: #667eea;
         }
 
         .results-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
             gap: 20px;
         }
 
@@ -197,10 +174,25 @@
             overflow: hidden;
             box-shadow: 0 4px 15px rgba(0,0,0,0.1);
             transition: transform 0.3s;
+            position: relative;
         }
 
         .product-card:hover {
             transform: translateY(-5px);
+        }
+
+        .best-deal-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #10b981;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            z-index: 10;
+            box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
         }
 
         .product-image {
@@ -228,20 +220,108 @@
 
         .product-title {
             font-size: 1rem;
-            margin-bottom: 10px;
+            margin-bottom: 15px;
             color: #333;
             min-height: 2.8em;
-            overflow: hidden;
             display: -webkit-box;
             -webkit-line-clamp: 2;
             -webkit-box-orient: vertical;
+            overflow: hidden;
         }
 
-        .product-price {
-            font-size: 2rem;
-            font-weight: bold;
-            color: #667eea;
-            margin-bottom: 10px;
+        .price-section {
+            border-top: 2px solid #f0f0f0;
+            padding-top: 15px;
+            margin-bottom: 15px;
+        }
+
+        .original-price {
+            font-size: 1.3rem;
+            color: #999;
+            text-decoration: line-through;
+            margin-bottom: 5px;
+        }
+
+        .loyalty-box {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border: 2px solid #fbbf24;
+        }
+
+        .loyalty-box.special {
+            background: linear-gradient(135deg, #fecaca 0%, #fca5a5 100%);
+            border-color: #ef4444;
+        }
+
+        .loyalty-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .loyalty-program {
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: #92400e;
+        }
+
+        .loyalty-box.special .loyalty-program {
+            color: #991b1b;
+        }
+
+        .loyalty-multiplier {
+            background: #f59e0b;
+            color: white;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .loyalty-box.special .loyalty-multiplier {
+            background: #dc2626;
+        }
+
+        .loyalty-details {
+            font-size: 0.85rem;
+            color: #78350f;
+        }
+
+        .loyalty-box.special .loyalty-details {
+            color: #7f1d1d;
+        }
+
+        .loyalty-points {
+            font-weight: 600;
+        }
+
+        .real-price-section {
+            background: #667eea;
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .real-price-label {
+            font-size: 0.85rem;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+
+        .real-price {
+            font-size: 2.2rem;
+            font-weight: 700;
+        }
+
+        .savings {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            margin-top: 5px;
         }
 
         .product-rating {
@@ -290,30 +370,27 @@
             .search-wrapper {
                 flex-direction: column;
             }
-            .results-header {
-                flex-direction: column;
-                align-items: flex-start;
-            }
         }
     </style>
 </head>
 <body>
     <div class="container">
         <div class="header">
-            <h1>🏷️ PreisJäger</h1>
-            <p>Echte Amazon-Preise in Echtzeit</p>
-            <span class="live-badge">🔴 LIVE auf Render</span>
+            <h1>💰 PreisJäger</h1>
+            <p>Der smarte Preisvergleich</p>
+            <p class="tagline">Inkl. Payback, Miles & More und Cashback!</p>
+            <span class="live-badge">🚀 BETA mit Loyalty-Berechnung</span>
         </div>
 
         <div class="info-banner">
-            ✨ <strong>Kostenlos gehostet auf Render.com!</strong> Live-Preise direkt von Amazon.de
+            ✨ <strong>NEU:</strong> Wir berechnen den <strong>ECHTEN PREIS</strong> inkl. Cashback, Payback & Meilen!
         </div>
 
         <div class="error-message" id="errorMessage"></div>
 
         <div class="search-box">
             <div class="search-wrapper">
-                <input type="text" id="searchInput" placeholder="z.B. iPhone 15 Pro Max, iPad, AirPods...">
+                <input type="text" id="searchInput" placeholder="z.B. iPhone 15 Pro Max, iPad, Samsung TV...">
                 <button id="searchBtn">🔍 Suchen</button>
             </div>
             <div class="quick-search">
@@ -321,29 +398,20 @@
                 <button class="quick-btn" onclick="quickSearch('iPhone 15 Pro')">iPhone 15 Pro</button>
                 <button class="quick-btn" onclick="quickSearch('iPad Pro')">iPad Pro</button>
                 <button class="quick-btn" onclick="quickSearch('AirPods Pro')">AirPods Pro</button>
-                <button class="quick-btn" onclick="quickSearch('Samsung Galaxy')">Samsung Galaxy</button>
+                <button class="quick-btn" onclick="quickSearch('Samsung TV')">Samsung TV</button>
             </div>
         </div>
 
         <div class="loading" id="loading">
             <div class="spinner"></div>
-            <p>Durchsuche Amazon nach aktuellen Angeboten...</p>
+            <p>Durchsuche Shops und berechne echten Preis inkl. Cashback...</p>
         </div>
 
-        <div class="results-header" id="resultsHeader">
-            <span id="resultsCount"></span>
-            <div class="sort-buttons">
-                <button class="sort-btn active" id="sortPrice" onclick="sortBy('price')">💰 Günstigste</button>
-                <button class="sort-btn" id="sortRating" onclick="sortBy('rating')">⭐ Beste Bewertung</button>
-            </div>
-        </div>
+        <div class="results-header" id="resultsHeader"></div>
         <div class="results-grid" id="resultsGrid"></div>
     </div>
 
     <script>
-        let currentProducts = [];
-        let currentSort = 'price';
-
         function formatPrice(price) {
             return new Intl.NumberFormat('de-DE', {
                 style: 'currency',
@@ -375,18 +443,80 @@
                 const response = await fetch(`/api/search?q=${encodeURIComponent(query)}`);
                 
                 if (!response.ok) {
-                    const error = await response.json();
-                    throw new Error(error.error || 'Fehler beim Laden');
+                    throw new Error('Fehler beim Laden');
                 }
 
                 const data = await response.json();
-                currentProducts = data.products || [];
+                const products = data.products || [];
                 
-                if (currentProducts.length === 0) {
+                if (products.length === 0) {
                     throw new Error('Keine Produkte gefunden. Versuche einen anderen Suchbegriff.');
                 }
 
-                displayProducts();
+                resultsHeader.style.display = 'block';
+                resultsHeader.textContent = `✅ ${products.length} Produkte gefunden - sortiert nach ECHTEM PREIS`;
+
+                products.forEach((p, index) => {
+                    const card = document.createElement('div');
+                    card.className = 'product-card';
+                    
+                    const isBestDeal = index === 0;
+                    const loyalty = p.loyalty;
+                    const savings = loyalty ? p.price - p.real_price : 0;
+                    
+                    card.innerHTML = `
+                        ${isBestDeal ? '<div class="best-deal-badge">🏆 BESTER DEAL</div>' : ''}
+                        <img src="${p.image}" alt="${p.title}" class="product-image" onerror="this.src='https://via.placeholder.com/200x200?text=Kein+Bild'">
+                        <div class="product-content">
+                            <span class="product-shop">${p.shop}</span>
+                            <h3 class="product-title">${p.title}</h3>
+                            
+                            <div class="price-section">
+                                <div class="original-price">${formatPrice(p.price)}</div>
+                            </div>
+                            
+                            ${loyalty ? `
+                                <div class="loyalty-box ${loyalty.is_special ? 'special' : ''}">
+                                    <div class="loyalty-header">
+                                        <span class="loyalty-program">${loyalty.program}</span>
+                                        ${loyalty.is_special ? `<span class="loyalty-multiplier">${loyalty.points_per_euro}x Punkte/€ 🔥</span>` : ''}
+                                    </div>
+                                    <div class="loyalty-details">
+                                        <div class="loyalty-points">${loyalty.points.toLocaleString('de-DE')} ${loyalty.program === 'Miles & More' ? 'Meilen' : 'Punkte'}</div>
+                                        <div>Gegenwert: ${formatPrice(loyalty.cashback_value)}</div>
+                                        ${loyalty.conditions ? `<div style="font-size:0.75rem;margin-top:5px;opacity:0.8">${loyalty.conditions}</div>` : ''}
+                                    </div>
+                                </div>
+                                
+                                <div class="real-price-section">
+                                    <div class="real-price-label">💵 ECHTER PREIS</div>
+                                    <div class="real-price">${formatPrice(p.real_price)}</div>
+                                    <div class="savings">Du sparst: ${formatPrice(savings)}</div>
+                                </div>
+                            ` : `
+                                <div class="real-price-section">
+                                    <div class="real-price-label">Preis</div>
+                                    <div class="real-price">${formatPrice(p.price)}</div>
+                                    <div class="savings" style="opacity:0.7">Kein Cashback verfügbar</div>
+                                </div>
+                            `}
+                            
+                            ${p.rating ? `
+                                <div class="product-rating">
+                                    <span class="stars">${renderStars(p.rating)}</span>
+                                    <span>${p.rating}</span>
+                                    ${p.reviews_count ? `<span>(${p.reviews_count.toLocaleString('de-DE')})</span>` : ''}
+                                </div>
+                            ` : ''}
+                            
+                            <button class="view-btn" onclick="window.open('${p.url}', '_blank')">
+                                Bei ${p.shop} kaufen
+                            </button>
+                        </div>
+                    `;
+                    
+                    resultsGrid.appendChild(card);
+                });
 
             } catch (error) {
                 console.error('Fehler:', error);
@@ -397,60 +527,6 @@
                 searchBtn.disabled = false;
                 searchBtn.textContent = '🔍 Suchen';
             }
-        }
-
-        function sortBy(type) {
-            currentSort = type;
-            document.getElementById('sortPrice').classList.toggle('active', type === 'price');
-            document.getElementById('sortRating').classList.toggle('active', type === 'rating');
-            displayProducts();
-        }
-
-        function displayProducts() {
-            const resultsHeader = document.getElementById('resultsHeader');
-            const resultsGrid = document.getElementById('resultsGrid');
-            const resultsCount = document.getElementById('resultsCount');
-
-            if (currentProducts.length === 0) {
-                resultsHeader.style.display = 'none';
-                return;
-            }
-
-            const sorted = [...currentProducts].sort((a, b) => {
-                if (currentSort === 'price') {
-                    return a.price - b.price;
-                } else {
-                    return (b.rating || 0) - (a.rating || 0);
-                }
-            });
-
-            resultsHeader.style.display = 'flex';
-            resultsCount.textContent = `✅ ${sorted.length} Produkte gefunden`;
-            resultsGrid.innerHTML = '';
-
-            sorted.forEach(p => {
-                const card = document.createElement('div');
-                card.className = 'product-card';
-                card.innerHTML = `
-                    <img src="${p.image}" alt="${p.title}" class="product-image" onerror="this.src='https://via.placeholder.com/200x200?text=Kein+Bild'">
-                    <div class="product-content">
-                        <span class="product-shop">${p.shop}</span>
-                        <h3 class="product-title">${p.title}</h3>
-                        <div class="product-price">${formatPrice(p.price)}</div>
-                        ${p.rating ? `
-                            <div class="product-rating">
-                                <span class="stars">${renderStars(p.rating)}</span>
-                                <span>${p.rating}</span>
-                                ${p.reviews_count ? `<span>(${p.reviews_count.toLocaleString('de-DE')})</span>` : ''}
-                            </div>
-                        ` : ''}
-                        <button class="view-btn" onclick="window.open('${p.url}', '_blank')">
-                            Auf Amazon ansehen
-                        </button>
-                    </div>
-                `;
-                resultsGrid.appendChild(card);
-            });
         }
 
         function quickSearch(term) {
